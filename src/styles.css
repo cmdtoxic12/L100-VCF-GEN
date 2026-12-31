@@ -63,3 +63,34 @@
   opacity: 0.85;
   font-variant-numeric: tabular-nums;
 }
+
+
+.add-contact-btn {
+  height: 34px;
+  font-size: 10px;
+  padding: 0 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.level-select {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline: none;
+  padding: 0;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.level-select option {
+  background: #101a2a;
+  color: #e8eef8;
+}
+.contacts-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
