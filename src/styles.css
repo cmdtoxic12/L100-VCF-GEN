@@ -15,3 +15,51 @@
   color: #f87171;
   line-height: 1.35;
 }
+
+.phone-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  border: 1px solid transparent;
+}
+.phone-status.is-invalid {
+  background: rgba(255, 99, 124, 0.08);
+  border-color: rgba(255, 105, 126, 0.22);
+  color: #ffb3be;
+}
+.phone-status.is-valid {
+  background: rgba(64, 215, 165, 0.08);
+  border-color: rgba(64, 215, 165, 0.2);
+  color: #9aefd2;
+}
+.phone-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.phone-status.is-invalid .phone-status-dot {
+  background: #ff7589;
+  box-shadow: 0 0 8px rgba(255, 117, 137, 0.45);
+}
+.phone-status.is-valid .phone-status-dot {
+  background: #40d7a5;
+  box-shadow: 0 0 8px rgba(64, 215, 165, 0.45);
+}
+.phone-status-text {
+  flex: 1;
+  min-width: 0;
+}
+.phone-status-progress {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
