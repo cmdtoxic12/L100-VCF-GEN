@@ -1,58 +1,74 @@
+/** Ghana mobile prefixes (without leading 0 / country code): 2x and 5x networks */
+const GH_MOBILE = /^[25]\d{8}$/;
+
 /**
- * Ghana WhatsApp number helpers
- * Accepts: 024xxxxxxx, 054xxxxxxx, +23324xxxxxxx, 23324xxxxxxx, with spaces/dashes
+ * Normalize to E.164 Ghana format: +233XXXXXXXXX
+ * Accepts: 024..., 54..., +23324..., 23324..., with spaces/dashes
+ * Returns null if invalid.
  */
+export function normalizePhone(value) {
+  let digits = String(value || '').trim().replace(/[\s().-]/g, '');
+  if (!digits) return null;
+  if (!/^\+?\d+$/.test(digits)) return null;
+  if (digits.startsWith('+')) digits = digits.slice(1);
+  if (digits.startsWith('233')) digits = digits.slice(3);
+  else if (digits.startsWith('0')) digits = digits.slice(1);
+  return GH_MOBILE.test(digits) ? `+233${digits}` : null;
+}
 
-const GH_PREFIXES = [
-  '020', '023', '024', '025', '026', '027', '028', '029',
-  '050', '053', '054', '055', '056', '057', '058', '059',
-]
-
-/** Strip to digits only, then normalize to local 0XXXXXXXXX form */
-export function normalizeGhPhone(input) {
-  let d = String(input || '').replace(/\D/g, '')
-  if (d.startsWith('233') && d.length >= 12) d = '0' + d.slice(3)
-  if (d.startsWith('00233') && d.length >= 14) d = '0' + d.slice(5)
-  return d
+/** Digits only for the input field (national, no leading 0), max 9 */
+export function formatLocalPhone(value) {
+  return String(value || '')
+    .replace(/\D/g, '')
+    .replace(/^233/, '')
+    .replace(/^0/, '')
+    .slice(0, 9);
 }
 
 /**
- * Validate Ghana mobile number suitable for WhatsApp.
+ * Validate WhatsApp number before submit.
  * Returns { ok: true, phone } or { ok: false, error }
  */
-export function validateWhatsAppNumber(input) {
-  const raw = String(input || '').trim()
+export function validateWhatsAppNumber(value) {
+  const raw = String(value || '').trim();
   if (!raw) {
-    return { ok: false, error: 'WhatsApp number is required.' }
+    return { ok: false, error: 'Enter your WhatsApp number.' };
   }
 
-  const phone = normalizeGhPhone(raw)
-
-  if (!/^\d+$/.test(phone)) {
-    return { ok: false, error: 'Number must contain only digits (spaces and + are fine).' }
+  const digitsOnly = raw.replace(/\D/g, '');
+  if (!digitsOnly) {
+    return { ok: false, error: 'WhatsApp number must contain digits.' };
   }
 
-  if (phone.length !== 10) {
+  // National part after stripping 233 / leading 0
+  let national = digitsOnly;
+  if (national.startsWith('233')) national = national.slice(3);
+  else if (national.startsWith('0')) national = national.slice(1);
+
+  if (national.length < 9) {
     return {
       ok: false,
-      error: 'Enter a valid Ghana number with 10 digits (e.g. 0244123456).',
-    }
+      error: 'Number is too short. Enter 9 digits after +233 (e.g. 24 412 3456).',
+    };
   }
 
-  if (!phone.startsWith('0')) {
+  if (national.length > 9) {
     return {
       ok: false,
-      error: 'Number should start with 0 (e.g. 0244123456) or +233…',
-    }
+      error: 'Number is too long. Use a Ghana mobile number only.',
+    };
   }
 
-  const prefix = phone.slice(0, 3)
-  if (!GH_PREFIXES.includes(prefix)) {
+  if (!/^[25]/.test(national)) {
     return {
       ok: false,
-      error: `Invalid network prefix (${prefix}). Use MTN, Telecel, AirtelTigo, etc. (e.g. 024, 054, 020).`,
-    }
+      error: 'Use a valid Ghana mobile prefix (MTN, Telecel, AirtelTigo — starts with 2 or 5).',
+    };
   }
 
-  return { ok: true, phone }
+  if (!GH_MOBILE.test(national)) {
+    return { ok: false, error: 'Enter a valid Ghanaian WhatsApp number.' };
+  }
+
+  return { ok: true, phone: `+233${national}` };
 }
